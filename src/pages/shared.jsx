@@ -4,7 +4,6 @@ import { Link2Off, Loader2, ShieldCheck } from "lucide-react";
 
 import { forensicsAPI } from "@/api/forensics";
 import EvidenceFrame from "@/components/evidence-frame";
-import PrivateOriginal from "@/components/private-original";
 import VerdictBanner from "@/components/verdict-banner";
 import { Card, CardContent } from "@/components/ui/card";
 import { showsDifferences, verdict } from "@/lib/verdict";
@@ -111,15 +110,11 @@ export default function SharedPage() {
         {original && (
           <figure className="flex flex-col gap-2">
             <figcaption className="text-xs text-muted-foreground">The registered original</figcaption>
-            {original.visible ? (
-              <EvidenceFrame
-                src={forensicsAPI.sharedImageUrl(token, "original")}
-                alt={`The registered original: ${original.file_name}`}
-                tag={`Registered ${formatWhen(original.registered_at)}`}
-              />
-            ) : (
-              <PrivateOriginal registeredAt={original.registered_at} sha256={original.sha256} />
-            )}
+            <EvidenceFrame
+              src={forensicsAPI.sharedImageUrl(token, "original")}
+              alt="The registered original"
+              tag={`Registered ${formatWhen(original.registered_at)}`}
+            />
           </figure>
         )}
       </div>

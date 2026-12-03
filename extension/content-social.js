@@ -78,7 +78,8 @@
     });
     const status = result?.status;
     if (status === "registered" || status === "already") {
-      setStatus(item.row, status === "registered" ? "Registered ✓" : "Already registered ✓", "ok");
+      const who = result.account ? ` (${result.account})` : "";
+      setStatus(item.row, (status === "registered" ? "Registered ✓" : "Already registered ✓") + who, "ok");
     } else if (status === "similar") {
       setStatus(item.row, result.detail, "warn");
       const anyway = document.createElement("button");

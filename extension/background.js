@@ -9,7 +9,7 @@
 //   call the API itself - but only after the user clicked Register in it.
 
 import { APP_URL } from "./config.js";
-import { registerImage, setToken, whoami } from "./lib/api.js";
+import { clearToken, registerImage, setToken, whoami } from "./lib/api.js";
 
 const MENU_ID = "forenscreen-register-image";
 
@@ -19,6 +19,33 @@ chrome.runtime.onInstalled.addListener(() => {
     title: "Register with ForenScreen…",
     contexts: ["image"],
   });
+});
+
+// A toolbar popup closes as soon as it loses focus, which dropping a file from
+// Finder or opening the file picker does. So the icon opens an ordinary window
+// instead, reusing the one already open.
+let popupWindowId = null;
+
+chrome.action.onClicked.addListener(async () => {
+  if (popupWindowId !== null) {
+    try {
+      await chrome.windows.update(popupWindowId, { focused: true });
+      return;
+    } catch {
+      popupWindowId = null; // it was closed
+    }
+  }
+  const win = await chrome.windows.create({
+    url: chrome.runtime.getURL("popup.html"),
+    type: "popup",
+    width: 460,
+    height: 640,
+  });
+  popupWindowId = win.id ?? null;
+});
+
+chrome.windows.onRemoved.addListener((id) => {
+  if (id === popupWindowId) popupWindowId = null;
 });
 
 chrome.contextMenus.onClicked.addListener((info) => {
@@ -43,6 +70,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         await setToken(message.token);
         return { ok: true, ...(await whoami()) };
+      case "disconnect":
+        await clearToken();
+        return { ok: true };
       case "status":
         return whoami();
       case "register": {

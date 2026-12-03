@@ -1,5 +1,5 @@
 import { whoami } from "./lib/api.js";
-import { wireRegister } from "./lib/flow.js";
+import { wireCheck, wireRegister } from "./lib/flow.js";
 
 const $ = (id) => document.getElementById(id);
 let chosen = null;
@@ -28,6 +28,7 @@ function choose(file) {
   $("result").hidden = true;
   $("anyway").hidden = true;
   $("register").disabled = false;
+  $("check").disabled = false;
 }
 
 $("connect").addEventListener("click", () => {
@@ -45,7 +46,12 @@ drop.addEventListener("drop", (event) => {
 });
 
 wireRegister(
-  { register: $("register"), result: $("result"), compare: $("compare"), earlierImg: $("earlier"), anyway: $("anyway") },
+  { register: $("register"), result: $("result"), compare: $("compare"), earlierImg: $("earlier"), earlierCaption: $("earlier-caption"), anyway: $("anyway") },
+  async () => chosen,
+  () => chosen?.name ?? "image",
+);
+wireCheck(
+  { check: $("check"), result: $("result"), compare: $("compare"), earlierImg: $("earlier"), earlierCaption: $("earlier-caption") },
   async () => chosen,
   () => chosen?.name ?? "image",
 );

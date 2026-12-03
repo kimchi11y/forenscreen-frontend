@@ -248,7 +248,12 @@ export const forensicsAPI = {
     return `${API_BASE_URL}/evidence/${fileId}/difference-overlay?${query}`;
   },
 
-  /** Absolute URL for a registered original's image. */
+  /** Watermarked preview of a registered original, shown in checks to anyone. */
+  originalPreviewUrl(assetId) {
+    return `${API_BASE_URL}/original-preview/${assetId}`;
+  },
+
+  /** Absolute URL for a registered original's image (owner only, unmarked). */
   assetImageUrl(assetId) {
     return `${API_BASE_URL}/view-asset/${assetId}`;
   },

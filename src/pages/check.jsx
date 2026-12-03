@@ -15,7 +15,6 @@ import {
 
 import { forensicsAPI } from "@/api/forensics";
 import EvidenceFrame from "@/components/evidence-frame";
-import PrivateOriginal from "@/components/private-original";
 import VerdictBanner from "@/components/verdict-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -329,17 +328,10 @@ export default function PublicCheckPage() {
                     <figcaption className="text-xs text-muted-foreground">
                       The registered original
                     </figcaption>
-                    {matchedOriginal.is_owner || matchedOriginal.original_public ? (
-                      <EvidenceFrame
-                        src={forensicsAPI.assetImageUrl(matchedOriginal.original_asset_id)}
-                        alt={`The registered original: ${matchedOriginal.original_filename}`}
-                      />
-                    ) : (
-                      <PrivateOriginal
-                        registeredAt={matchedOriginal.registered_at}
-                        sha256={matchedOriginal.original_sha256}
-                      />
-                    )}
+                    <EvidenceFrame
+                      src={forensicsAPI.originalPreviewUrl(matchedOriginal.original_asset_id)}
+                      alt="The registered original"
+                    />
                   </figure>
                 )}
               </div>

@@ -4,7 +4,6 @@ import { ArrowRight, ImageOff, Loader2, ScanSearch, Upload } from "lucide-react"
 
 import { PageHeader } from "@/components/app-shell";
 import EvidenceFrame from "@/components/evidence-frame";
-import PrivateOriginal from "@/components/private-original";
 import VerdictBanner from "@/components/verdict-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -263,7 +262,6 @@ export default function AnalyzePage() {
   // see an original's image and filename.
   const ownsOriginal = Boolean(matchedAsset?.is_owner);
   // The owner may have chosen to show the original to everyone.
-  const canSeeOriginal = ownsOriginal || Boolean(matchedAsset?.original_public);
   const originalAsset = useMemo(
     () => assets.find((asset) => String(asset.id) === String(originalAssetId)) ?? null,
     [assets, originalAssetId],
@@ -589,21 +587,11 @@ export default function AnalyzePage() {
                   )}
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {originalAssetId && !canSeeOriginal ? (
-                    <PrivateOriginal
-                      registeredAt={originalRegisteredAt}
-                      sha256={matchedAsset?.original_sha256}
-                      className="mx-auto max-w-[400px]"
-                    />
-                  ) : originalAssetId ? (
+                  {originalAssetId ? (
                     <>
                       <EvidenceFrame
-                        src={forensicsAPI.assetImageUrl(originalAssetId)}
-                        alt={
-                          matchedAsset?.original_filename
-                            ? `Registered original ${matchedAsset.original_filename}`
-                            : "Registered original"
-                        }
+                        src={forensicsAPI.originalPreviewUrl(originalAssetId)}
+                        alt="Registered original"
                         tag={
                           originalRegisteredAt
                             ? `Registered ${formatDate(originalRegisteredAt)}`

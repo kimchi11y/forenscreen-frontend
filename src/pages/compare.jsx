@@ -19,7 +19,6 @@ import {
 import { PageHeader } from "@/components/app-shell";
 import VerdictBanner from "@/components/verdict-banner";
 import EvidenceFrame from "@/components/evidence-frame";
-import PrivateOriginal from "@/components/private-original";
 import ShareDialog from "@/components/share-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -522,20 +521,12 @@ export default function ComparePage() {
             <CardTitle>Registered original</CardTitle>
           </CardHeader>
           <CardContent>
-            {originalId && !(matched?.is_owner || matched?.original_public) ? (
-              <PrivateOriginal
-                registeredAt={matched?.registered_at}
-                sha256={matched?.original_sha256}
-                className="mx-auto w-full max-w-[400px]"
-              />
-            ) : (
-              <EvidenceFrame
-                src={originalId ? forensicsAPI.assetImageUrl(originalId) : null}
-                alt="Registered original this evidence was compared against"
-                tag="Baseline"
-                className="mx-auto w-full max-w-[400px]"
-              />
-            )}
+            <EvidenceFrame
+              src={originalId ? forensicsAPI.originalPreviewUrl(originalId) : null}
+              alt="Registered original this evidence was compared against"
+              tag="Baseline"
+              className="mx-auto w-full max-w-[400px]"
+            />
             <p className="mt-3 text-[0.75rem] text-muted-foreground">
               {originalId
                 ? "The baseline copy and its hash are kept unchanged."

@@ -21,6 +21,8 @@
 
     if (message.type === "ping") {
       reply({ type: "present" });
+    } else if (message.type === "disconnect-extension") {
+      chrome.runtime.sendMessage({ type: "disconnect" });
     } else if (message.type === "connect-extension" && typeof message.token === "string") {
       chrome.runtime.sendMessage({ type: "connect", token: message.token }, (result) => {
         reply({ type: "connected", ok: Boolean(result?.ok), email: result?.email ?? null });

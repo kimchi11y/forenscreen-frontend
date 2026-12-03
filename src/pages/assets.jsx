@@ -300,55 +300,15 @@ function RegistrationDetails({ details }) {
   );
 }
 
-/**
- * The owner's choice to show this original to anyone whose check matches it.
- * Off by default. Useful when a fake of your screenshot is spreading: people
- * checking the fake then see your real one beside it.
- */
-function PublicOriginalToggle({ asset, onChange }) {
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  async function toggle(checked) {
-    setSaving(true);
-    setError("");
-    try {
-      const updated = await forensicsAPI.updateAsset(asset.id, { public_original: checked });
-      onChange({ ...asset, public_original: updated.public_original });
-    } catch (err) {
-      setError(err?.message || "The setting could not be saved.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <div className="space-y-1 rounded-lg border border-border p-3">
-      <div className="flex items-center gap-2">
-        <Checkbox
-          id="public-original"
-          checked={Boolean(asset.public_original)}
-          onCheckedChange={(checked) => toggle(checked === true)}
-          disabled={saving}
-        />
-        <Label htmlFor="public-original" className="text-sm">
-          Show this original in public checks
-        </Label>
-      </div>
-      <p className="pl-6 text-xs text-muted-foreground">
-        Off by default. When on, anyone whose check matches this original sees it side by side
-        with their copy. Its file name stays private. Changing this is recorded below.
-      </p>
-      {error && <p role="alert" className="pl-6 text-xs text-destructive">{error}</p>}
-    </div>
-  );
-}
-
-function AssetProvenanceDialog({ asset, open, onOpenChange, onAssetChange }) {
+function AssetProvenanceDialog({ asset, open, onOpenChange }) {
   const [custody, setCustody] = useState(null);
   const [verification, setVerification] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // The owner's full, unmarked image; fetched with the sign-in token.
+  const { src: provenanceSrc } = useApiImage(
+    open && asset?.id ? forensicsAPI.assetImageUrl(asset.id) : null,
+  );
 
   useEffect(() => {
     if (!open || !asset?.id) return undefined;
@@ -424,7 +384,21 @@ function AssetProvenanceDialog({ asset, open, onOpenChange, onAssetChange }) {
           </div>
         )}
 
-        {asset && <PublicOriginalToggle asset={asset} onChange={onAssetChange} />}
+        {asset && (
+          <a
+            href={provenanceSrc ?? undefined}
+            target="_blank"
+            rel="noreferrer"
+            className="block"
+            aria-label="Open the full registered image in a new tab"
+          >
+            <img
+              src={provenanceSrc ?? undefined}
+              alt={`Registered image: ${asset.file_name}`}
+              className="mx-auto max-h-[60dvh] w-auto max-w-full rounded-lg border border-border bg-muted object-contain"
+            />
+          </a>
+        )}
 
         {asset && <RegistrationDetails details={asset.registration_metadata} />}
 
@@ -582,6 +556,77 @@ function AssetThumb({ assetId }) {
 }
 
 /**
+ * Asks before anything is registered: shows the picture that was chosen, says
+ * what registering saves, and holds the optional "Share my location" choice.
+ * Turning location on asks the browser for permission straight away, so the
+ * prompt is a visible result of the user's own choice.
+ */
+export function RegistrationConfirmDialog({
+  file,
+  shareLocation,
+  locationNote,
+  onShareLocation,
+  onConfirm,
+  onCancel,
+}) {
+  const previewSrc = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => previewSrc && URL.revokeObjectURL(previewSrc), [previewSrc]);
+
+  return (
+    <Dialog open={Boolean(file)} onOpenChange={(open) => !open && onCancel()}>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Register this original?</DialogTitle>
+          <DialogDescription className="truncate">{file?.name}</DialogDescription>
+        </DialogHeader>
+
+        {previewSrc && (
+          <img
+            src={previewSrc}
+            alt={`Preview of ${file.name}`}
+            className="mx-auto max-h-64 rounded-lg border border-border object-contain"
+          />
+        )}
+
+        <p className="flex items-start gap-2 text-xs text-muted-foreground">
+          <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            Registering stores a SHA-256 fingerprint and a perceptual hash. The image
+            itself is kept, so a later copy can be compared against it. The time it
+            arrives, what the file says about itself, and your browser and device type
+            are saved with it.
+          </span>
+        </p>
+
+        <div className="flex flex-col gap-1 rounded-lg border border-border p-3">
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="share-location"
+              checked={shareLocation}
+              onCheckedChange={(checked) => onShareLocation(checked === true)}
+            />
+            <Label htmlFor="share-location" className="text-sm">
+              Share my location
+            </Label>
+          </div>
+          <p className="pl-6 text-xs text-muted-foreground">
+            {locationNote ||
+              "Off by default. If you turn it on, your current location is saved with the registration. It is only shown to you."}
+          </p>
+        </div>
+
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button onClick={onConfirm}>Register</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
  * The user's image beside a preview of the earlier, similar original, so they
  * can judge for themselves whether it really is the same picture before
  * registering anyway. The preview is a downscaled copy, and the backend records
@@ -624,6 +669,7 @@ export default function RegistryPage() {
   const [uploadError, setUploadError] = useState("");
   const [notice, setNotice] = useState(null); // { title, text }
   const [pendingSimilar, setPendingSimilar] = useState(null); // { file, detail }
+  const [pendingConfirm, setPendingConfirm] = useState(null); // File waiting for "Register"
   // Off by default. Turning it on asks the browser for permission straight away,
   // so the user sees the prompt as a result of their own choice.
   const [shareLocation, setShareLocation] = useState(false);
@@ -752,7 +798,32 @@ export default function RegistryPage() {
       );
     } finally {
       setUploading(false);
+      resetLocation();
     }
+  }
+
+  function resetLocation() {
+    setShareLocation(false);
+    setLocation(null);
+    setLocationNote("");
+  }
+
+  function askToRegister(file) {
+    if (!file || uploading) return;
+    resetLocation();
+    setUploadError("");
+    setPendingConfirm(file);
+  }
+
+  function confirmRegistration() {
+    const file = pendingConfirm;
+    setPendingConfirm(null);
+    registerFile(file);
+  }
+
+  function cancelRegistration() {
+    setPendingConfirm(null);
+    resetLocation();
   }
 
   async function handleShareLocation(checked) {
@@ -777,7 +848,7 @@ export default function RegistryPage() {
   function handleInputChange(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    registerFile(file);
+    askToRegister(file);
   }
 
   function handleDragOver(event) {
@@ -797,7 +868,7 @@ export default function RegistryPage() {
     setDragActive(false);
     if (uploading) return;
     const file = event.dataTransfer?.files?.[0];
-    if (file) registerFile(file);
+    askToRegister(file);
   }
 
   async function copySha256(asset) {
@@ -886,24 +957,6 @@ export default function RegistryPage() {
             are saved with it.
           </span>
         </p>
-
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="share-location"
-              checked={shareLocation}
-              onCheckedChange={(checked) => handleShareLocation(checked === true)}
-              disabled={uploading}
-            />
-            <Label htmlFor="share-location" className="text-sm">
-              Share my location
-            </Label>
-          </div>
-          <p className="pl-6 text-xs text-muted-foreground">
-            {locationNote ||
-              "Off by default. If you turn it on, your current location is saved with the registration. It is only shown to you."}
-          </p>
-        </div>
 
         {uploadError && (
           <p role="alert" className="text-sm text-destructive">
@@ -1178,16 +1231,21 @@ export default function RegistryPage() {
         )}
       </section>
 
+      <RegistrationConfirmDialog
+        file={pendingConfirm}
+        shareLocation={shareLocation}
+        locationNote={locationNote}
+        onShareLocation={handleShareLocation}
+        onConfirm={confirmRegistration}
+        onCancel={cancelRegistration}
+      />
+
       <AssetProvenanceDialog
         key={detailAsset?.id ?? "closed"}
         asset={detailAsset}
         open={Boolean(detailAsset)}
         onOpenChange={(open) => {
           if (!open) setDetailAsset(null);
-        }}
-        onAssetChange={(updated) => {
-          setDetailAsset(updated);
-          setAssets((previous) => previous.map((a) => (a.id === updated.id ? updated : a)));
         }}
       />
     </div>

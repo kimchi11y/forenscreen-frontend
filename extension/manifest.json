@@ -6,7 +6,7 @@
   "permissions": ["contextMenus", "storage"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_popup": "popup.html", "default_title": "ForenScreen" },
+  "action": { "default_title": "ForenScreen" },
   "content_scripts": [
     {
       "matches": ["https://www.instagram.com/*", "https://x.com/*", "https://twitter.com/*"],

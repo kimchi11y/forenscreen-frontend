@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { forensicsAPI } from "@/api/forensics";
 import { createAuthClient } from "@neondatabase/auth";
 import { BetterAuthReactAdapter } from "@neondatabase/auth/react/adapters";
 
@@ -164,6 +165,18 @@ export function useAuth() {
   }, []);
 
   const signOut = useCallback(async () => {
+    // The extension holds its own long-lived token, so signing out of the web
+    // app would otherwise leave it registering into this account. Revoke the
+    // tokens and tell the extension (if installed) to forget its copy.
+    try {
+      const { tokens = [] } = (await forensicsAPI.listExtensionTokens()) ?? {};
+      await Promise.all(
+        tokens.filter((t) => t.active).map((t) => forensicsAPI.revokeExtensionToken(t.id)),
+      );
+    } catch {
+      // best effort: signing out must never be blocked by this
+    }
+    window.postMessage({ source: "forenscreen-app", type: "disconnect-extension" }, window.location.origin);
     try {
       await signOutUser();
     } finally {

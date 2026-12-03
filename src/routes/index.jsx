@@ -9,6 +9,7 @@ import SignupPage from "@/pages/auth/signup";
 import PublicCheckPage from "@/pages/check";
 import VerifyPage from "@/pages/verify";
 import SharedPage from "@/pages/shared";
+import SharePage from "@/pages/share";
 
 import DashboardPage from "@/pages/dashboard";
 import RegistryPage from "@/pages/assets";
@@ -30,6 +31,7 @@ function AppRoutes() {
         <Route path="/check" element={<PublicCheckPage />} />
         <Route path="/verify" element={<VerifyPage />} />
         <Route path="/shared/:token" element={<SharedPage />} />
+        <Route path="/share" element={<SharePage />} />
       </Route>
 
       <Route path="/login" element={<LoginPage />} />

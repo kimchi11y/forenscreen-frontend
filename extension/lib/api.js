@@ -100,16 +100,64 @@ export async function registerImage(blob, fileName, { confirmSimilar = false } =
   if (!response.ok) {
     return { status: "error", detail: body.detail || `Registration failed (HTTP ${response.status}).` };
   }
-  return { status: body.duplicate ? "already" : "registered", fileName: body.file_name };
+  // Say which account it went to: the token keeps the account that was signed
+  // in when the extension was connected, which may not be the one open now.
+  const account = (await whoami()).email ?? null;
+  return { status: body.duplicate ? "already" : "registered", fileName: body.file_name, account };
+}
+
+const VERDICTS = {
+  VERIFIED_AUTHENTIC: { label: "Original, unmodified", tone: "ok" },
+  RESAVED_COPY: { label: "Re-saved copy, no edits found", tone: "ok" },
+  TAMPERED_MANIPULATED: { label: "Modified copy detected", tone: "bad" },
+  EARLIER_ORIGINAL_EXISTS: { label: "Earlier similar original found", tone: "warn" },
+  AMBIGUOUS_MATCH: { label: "Close to more than one original", tone: "warn" },
+  UNREGISTERED_ASSET: { label: "No match found in the registry", tone: "warn" },
+  PROCESSING_ERROR: { label: "Could not read this file", tone: "bad" },
+};
+
+/**
+ * Compare an image with the registry. This is the same public check as the
+ * web app's "Check an image" page, so it is sent without the extension token
+ * (which the API only accepts for registering) and is not tied to an account.
+ *
+ * Resolves to { status: "checked", verdict, tone, originalPreview } where
+ * `originalPreview` is the watermarked original, or null when nothing matched;
+ * or { status: "error", detail }.
+ */
+export async function checkImage(blob, fileName) {
+  const form = new FormData();
+  form.append("file", blob, fileName || "image");
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}/upload`, { method: "POST", body: form });
+  } catch {
+    return { status: "error", detail: "ForenScreen could not be reached. Is it running?" };
+  }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    return { status: "error", detail: body.detail || `Check failed (HTTP ${response.status}).` };
+  }
+  const checked = body.files?.[0];
+  if (!checked) return { status: "error", detail: "The check finished without a result." };
+
+  const known = VERDICTS[checked.verification_status] ?? { label: "Not checked", tone: "warn" };
+  const assetId = checked.matched_asset?.original_asset_id;
+  return {
+    status: "checked",
+    verdict: known.label,
+    tone: known.tone,
+    originalPreview: assetId ? `${API_BASE_URL}/original-preview/${assetId}` : null,
+  };
 }
 
 /** One sentence for each result, shared by the popup, the window and the page prompt. */
 export function describe(result) {
   switch (result.status) {
     case "registered":
-      return "Registered. Its fingerprint is saved and will be anchored on the blockchain.";
+      return `Registered to ${result.account ?? "the connected account"}. Its fingerprint is saved and will be anchored on the blockchain. Not in your registry? Sign in to that account in the web app.`;
     case "already":
-      return "You had already registered this exact image.";
+      return `This exact image is already registered to ${result.account ?? "the connected account"}.`;
     case "similar":
       return result.detail;
     case "taken":

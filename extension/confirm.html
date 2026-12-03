@@ -12,7 +12,7 @@
   <img id="preview" class="preview" alt="The image you right-clicked">
   <div class="pair" id="compare" hidden>
     <figure><img id="own" alt="This image"><figcaption>This image</figcaption></figure>
-    <figure><img id="earlier" alt="Registered earlier by another account"><figcaption>Already registered (earlier)</figcaption></figure>
+    <figure><img id="earlier" alt="Registered earlier by another account"><figcaption id="earlier-caption">Already registered (earlier)</figcaption></figure>
   </div>
   <p class="muted">Only register images that are yours. Its fingerprint will be saved to your
     ForenScreen account and anchored on the blockchain.</p>
@@ -20,7 +20,8 @@
   <div class="actions">
     <button id="cancel" type="button">Cancel</button>
     <button id="anyway" type="button" hidden>Register anyway</button>
-    <button id="register" class="primary" type="button">Register</button>
+    <button id="check" type="button">Check</button>
+      <button id="register" class="primary" type="button">Register</button>
   </div>
   <script type="module" src="confirm.js"></script>
 </body>
