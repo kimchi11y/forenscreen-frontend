@@ -11,6 +11,7 @@ import {
   Loader2,
   MoreHorizontal,
   Scale,
+  Trash2,
   ShieldAlert,
   ShieldCheck,
   Upload,
@@ -678,6 +679,9 @@ export default function RegistryPage() {
   const [highlightId, setHighlightId] = useState(null);
   const [copyFeedback, setCopyFeedback] = useState(null); // { text, failed }
   const [detailAsset, setDetailAsset] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [anchorSummaries, setAnchorSummaries] = useState({}); // id -> { status } | { failed }
 
   useEffect(() => {
@@ -869,6 +873,20 @@ export default function RegistryPage() {
     if (uploading) return;
     const file = event.dataTransfer?.files?.[0];
     askToRegister(file);
+  }
+
+  async function confirmDelete() {
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await forensicsAPI.deleteAsset(deleteTarget.id);
+      setAssets((current) => current.filter((a) => a.id !== deleteTarget.id));
+      setDeleteTarget(null);
+    } catch (error) {
+      setDeleteError(error?.message || "We could not delete this original.");
+    } finally {
+      setDeleting(false);
+    }
   }
 
   async function copySha256(asset) {
@@ -1204,6 +1222,16 @@ export default function RegistryPage() {
                             <Copy className="size-4" />
                             Copy SHA-256
                           </DropdownMenuItem>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onSelect={() => {
+                              setDeleteError("");
+                              setDeleteTarget(asset);
+                            }}
+                          >
+                            <Trash2 className="size-4" />
+                            Delete original
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -1239,6 +1267,37 @@ export default function RegistryPage() {
         onConfirm={confirmRegistration}
         onCancel={cancelRegistration}
       />
+
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && !deleting && setDeleteTarget(null)}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete this original?</DialogTitle>
+            <DialogDescription className="truncate">{deleteTarget?.file_name}</DialogDescription>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            The image and its record are removed and we stop comparing against it. Past checks keep
+            their result but no longer show this original. Its anchored fingerprint stays on the
+            blockchain; it can&apos;t be turned back into your image. This can&apos;t be undone.
+          </p>
+          {deleteError && (
+            <p role="alert" className="text-sm text-destructive">
+              {deleteError}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" disabled={deleting} onClick={() => setDeleteTarget(null)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" disabled={deleting} onClick={confirmDelete}>
+              {deleting ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}
+              Delete original
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <AssetProvenanceDialog
         key={detailAsset?.id ?? "closed"}

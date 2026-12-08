@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { changeUserPassword, clearCachedToken } from "@/lib/auth";
+import { changeUserPassword, clearCachedToken, updateUserName, useAuth } from "@/lib/auth";
 
 function Notice({ children }) {
   return (
@@ -194,9 +194,11 @@ function ChangePasswordDialog({ open, onOpenChange }) {
 }
 
 export default function SettingsPage() {
-  const [displayName, setDisplayName] = useState("Aisha Rahman");
-  const [email, setEmail] = useState("aisha@example.com");
-  const [profileNotice, setProfileNotice] = useState(false);
+  const { user, refresh } = useAuth();
+  const [draftName, setDraftName] = useState(null); // null until the user edits
+  const displayName = draftName ?? user?.name ?? "";
+  const [profileStatus, setProfileStatus] = useState(null); // { ok, text }
+  const [savingProfile, setSavingProfile] = useState(false);
 
   const [passwordOpen, setPasswordOpen] = useState(false);
 
@@ -204,10 +206,24 @@ export default function SettingsPage() {
   const [confirmText, setConfirmText] = useState("");
   const [deleteNotice, setDeleteNotice] = useState(false);
 
-  function handleProfileSubmit(event) {
+  async function handleProfileSubmit(event) {
     event.preventDefault();
-    // No account API exists yet: say so instead of pretending it saved.
-    setProfileNotice(true);
+    const name = displayName.trim();
+    if (!name) {
+      setProfileStatus({ ok: false, text: "Enter a display name." });
+      return;
+    }
+    setSavingProfile(true);
+    setProfileStatus(null);
+    try {
+      await updateUserName(name);
+      await refresh();
+      setProfileStatus({ ok: true, text: "Saved." });
+    } catch (err) {
+      setProfileStatus({ ok: false, text: err?.message || "We couldn't save your name." });
+    } finally {
+      setSavingProfile(false);
+    }
   }
 
   function handleDeleteOpenChange(next) {
@@ -241,29 +257,28 @@ export default function SettingsPage() {
                   id="settings-name"
                   name="name"
                   value={displayName}
-                  onChange={(event) => setDisplayName(event.target.value)}
+                  onChange={(event) => setDraftName(event.target.value)}
                 />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="settings-email">Email</Label>
-                <Input
-                  id="settings-email"
-                  name="email"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
+                <Input id="settings-email" name="email" type="email" value={user?.email ?? ""} readOnly disabled />
+                <p className="text-xs text-muted-foreground">Your sign-in email can&apos;t be changed here.</p>
               </div>
 
-              {profileNotice && (
-                <Notice>
-                  Editing your profile isn&apos;t connected yet. Your changes were
-                  not saved.
-                </Notice>
+              {profileStatus && (
+                <p
+                  role={profileStatus.ok ? "status" : "alert"}
+                  className={profileStatus.ok ? "text-sm text-muted-foreground" : "text-sm text-destructive"}
+                >
+                  {profileStatus.text}
+                </p>
               )}
 
               <div>
-                <Button type="submit">Save changes</Button>
+                <Button type="submit" disabled={savingProfile || !user}>
+                  {savingProfile ? "Saving…" : "Save changes"}
+                </Button>
               </div>
             </form>
           </CardContent>

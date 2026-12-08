@@ -181,6 +181,11 @@ export const forensicsAPI = {
     return sendJson("PATCH", `/assets/${assetId}`, settings);
   },
 
+  /** Permanently delete one of your originals (its image and record). */
+  deleteAsset(assetId) {
+    return sendJson("DELETE", `/assets/${assetId}`);
+  },
+
   /** What other people did with your originals, newest first. */
   getActivity() {
     return get("/activity");

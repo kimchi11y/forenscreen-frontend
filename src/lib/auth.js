@@ -47,6 +47,8 @@ export const signUpWithEmail = ({ email, password, name }) =>
 export const signInWithEmail = ({ email, password }) =>
   call((client) => client.signIn.email({ email, password }));
 
+export const updateUserName = (name) => call((client) => client.updateUser({ name }));
+
 export const signOutUser = () => call((client) => client.signOut());
 
 export const fetchSession = () => call((client) => client.getSession());
