@@ -5,8 +5,13 @@ const UPSTREAM =
   "https://ep-sparkling-lab-aogtcit9.neonauth.c-2.ap-southeast-1.aws.neon.tech/neondb/auth";
 
 async function handler(request) {
+  // vercel.json rewrites /api/auth/<path> to /api/auth?path=<path>: a nested
+  // catch-all file did not match multi-segment paths such as sign-in/email.
   const url = new URL(request.url);
-  const target = UPSTREAM + url.pathname.replace(/^\/api\/auth/, "") + url.search;
+  const path = url.searchParams.get("path") ?? "";
+  url.searchParams.delete("path");
+  const query = url.searchParams.toString();
+  const target = `${UPSTREAM}/${path}${query ? `?${query}` : ""}`;
 
   const headers = new Headers(request.headers);
   for (const name of [...headers.keys()]) {
