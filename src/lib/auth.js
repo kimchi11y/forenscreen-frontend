@@ -20,7 +20,11 @@ import { BetterAuthReactAdapter } from "@neondatabase/auth/react/adapters";
  * UI can say so rather than silently failing.
  */
 
-const authUrl = import.meta.env.VITE_NEON_AUTH_URL;
+// In production the auth proxy always sits on our own origin (vercel.json), so
+// the URL needs no env var.
+const authUrl =
+  import.meta.env.VITE_NEON_AUTH_URL ||
+  (import.meta.env.PROD ? `${window.location.origin}/api/auth` : undefined);
 
 export const isAuthConfigured = Boolean(authUrl);
 
@@ -46,6 +50,8 @@ export const signUpWithEmail = ({ email, password, name }) =>
 
 export const signInWithEmail = ({ email, password }) =>
   call((client) => client.signIn.email({ email, password }));
+
+export const updateUserName = (name) => call((client) => client.updateUser({ name }));
 
 export const signOutUser = () => call((client) => client.signOut());
 
