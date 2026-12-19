@@ -77,7 +77,7 @@ export const VERDICTS = {
     explanation:
       "This file is byte-for-byte identical to the copy you registered. Nothing has changed.",
     others: {
-      headline: "This is a registered original",
+      headline: "An exact match is found",
       explanation:
         "This file is byte-for-byte identical to an original registered on ForenScreen. Nothing has changed.",
     },

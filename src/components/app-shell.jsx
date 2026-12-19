@@ -25,7 +25,7 @@ const WORKSPACE_NAV = [
 ];
 
 const ACCOUNT_NAV = [
-  { to: "/check", label: "Public check", Icon: Search, isPublic: true },
+  { to: "/verify", label: "Verify a fingerprint", Icon: Search, isPublic: true },
   { to: "/extension", label: "Browser extension", Icon: Puzzle },
   { to: "/settings", label: "Settings", Icon: Settings },
 ];

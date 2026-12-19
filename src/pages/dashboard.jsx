@@ -44,10 +44,10 @@ const QUICK_ACTIONS = [
     description: "Compare a suspicious screenshot against the originals you registered.",
   },
   {
-    to: "/check",
+    to: "/verify",
     Icon: Search,
-    title: "Public check",
-    description: "Check any image without an account.",
+    title: "Verify a fingerprint",
+    description: "Look up a SHA-256 fingerprint in the registry and on the blockchain.",
   },
 ];
 

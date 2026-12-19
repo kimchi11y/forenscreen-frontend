@@ -4,6 +4,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Copy,
+  FileDown,
   ExternalLink,
   History,
   Image as ImageIcon,
@@ -889,6 +890,36 @@ export default function RegistryPage() {
     }
   }
 
+  async function downloadReport(asset) {
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    let text = `Report for “${asset.file_name}” downloaded.`;
+    let failed = false;
+    try {
+      // The report describes a check, so use the newest one against this original.
+      const { checks } = await forensicsAPI.listChecks({ limit: 200 });
+      const check = checks.find((c) => c.matched_asset_id === asset.id);
+      if (!check) {
+        text = `No check has been run against “${asset.file_name}” yet. Run one from Analyze first.`;
+        failed = true;
+      } else {
+        const blob = await forensicsAPI.exportReportPdf(check.file_id);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `forenscreen-report-${check.file_id.slice(0, 8)}.pdf`;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch (error) {
+      text = error?.message || "The report could not be downloaded.";
+      failed = true;
+    }
+    setCopyFeedback({ text, failed });
+    copyTimerRef.current = window.setTimeout(() => setCopyFeedback(null), 4000);
+  }
+
   async function copySha256(asset) {
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
     try {
@@ -1216,6 +1247,10 @@ export default function RegistryPage() {
                           <DropdownMenuItem onSelect={() => setDetailAsset(asset)}>
                             <History className="size-4" />
                             View provenance
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => downloadReport(asset)}>
+                            <FileDown className="size-4" />
+                            Download PDF report
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem onSelect={() => copySha256(asset)}>
