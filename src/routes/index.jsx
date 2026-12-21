@@ -42,6 +42,7 @@ function AppRoutes() {
         <Route path="/assets" element={<RegistryPage />} />
         <Route path="/analyze" element={<AnalyzePage />} />
         <Route path="/compare/:evidenceId" element={<ComparePage />} />
+        <Route path="/app/verify" element={<VerifyPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/extension" element={<ExtensionPage />} />
       </Route>
