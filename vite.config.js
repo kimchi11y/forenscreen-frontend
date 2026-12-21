@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
     // the login page. Real deployments are on HTTPS already; this brings dev
     // into line. The self-signed certificate triggers a one-time browser warning.
     plugins: [react(), tailwindcss(), basicSsl()],
-    test: { environment: "jsdom" },
+    test: { environment: "jsdom", exclude: ["e2e/**", "node_modules/**"] },
     resolve: {
       alias: {
         "@": path.resolve("./src"),
