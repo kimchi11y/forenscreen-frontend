@@ -13,6 +13,12 @@
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
+async function postForPdf(path) {
+  const response = await fetch(`${API_BASE_URL}${path}`, { method: "POST", headers: await authHeaders() });
+  if (!response.ok) return parse(response); // throws with the server's message
+  return response.blob();
+}
+
 let authTokenProvider = null;
 
 /** Register the function that mints an API token (see lib/auth.js). */
@@ -140,14 +146,15 @@ export const forensicsAPI = {
   },
 
   /** Record that a report was exported, and return it as a PDF Blob. */
-  async exportReportPdf(checkId) {
-    const response = await fetch(`${API_BASE_URL}/checks/${checkId}/report.pdf`, {
-      method: "POST",
-      headers: await authHeaders(),
-    });
-    if (!response.ok) return parse(response); // throws with the server's message
-    return response.blob();
+  exportReportPdf(checkId) {
+    return postForPdf(`/checks/${checkId}/report.pdf`);
   },
+
+  /** Registration report for one original (no check needed), as a PDF Blob. */
+  exportAssetReportPdf(assetId) {
+    return postForPdf(`/assets/${assetId}/report.pdf`);
+  },
+
 
   /** Rectangles where the evidence differs from the original it matched. */
   getAlteredRegions(fileId, originalAssetId) {

@@ -895,23 +895,15 @@ export default function RegistryPage() {
     let text = `Report for “${asset.file_name}” downloaded.`;
     let failed = false;
     try {
-      // The report describes a check, so use the newest one against this original.
-      const { checks } = await forensicsAPI.listChecks({ limit: 200 });
-      const check = checks.find((c) => c.matched_asset_id === asset.id);
-      if (!check) {
-        text = `No check has been run against “${asset.file_name}” yet. Run one from Analyze first.`;
-        failed = true;
-      } else {
-        const blob = await forensicsAPI.exportReportPdf(check.file_id);
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `forenscreen-report-${check.file_id.slice(0, 8)}.pdf`;
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
+      const blob = await forensicsAPI.exportAssetReportPdf(asset.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `forenscreen-registration-${asset.id.slice(0, 8)}.pdf`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
       text = error?.message || "The report could not be downloaded.";
       failed = true;
