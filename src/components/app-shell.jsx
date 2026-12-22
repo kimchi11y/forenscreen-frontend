@@ -195,7 +195,7 @@ export default function AppShell() {
   // Deliberately not redirecting when unconfigured: that is a setup problem,
   // not a signed-out state, so keep the app inspectable and say so plainly.
   if (configured && !user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={signingOut ? "/" : "/login"} replace />;
   }
 
   const displayName = user?.name || user?.email || "Signed in";
@@ -208,7 +208,7 @@ export default function AppShell() {
     } catch {
       // signOut() should never throw; if it somehow does, still leave the shell.
     } finally {
-      navigate("/login", { replace: true });
+      navigate("/", { replace: true });
     }
   }
 

@@ -620,10 +620,15 @@ export default function AnalyzePage() {
                       title={matchedAsset?.original_sha256 ?? undefined}
                       mono
                     />
-                    {/* The check response carries no size or format for the
-                        original, so these stay blank rather than guessed. */}
-                    <MetaRow label="Dimensions" value="—" />
-                    <MetaRow label="Format" value="—" />
+                    <MetaRow
+                      label="Dimensions"
+                      value={
+                        matchedAsset?.original_width
+                          ? `${matchedAsset.original_width} × ${matchedAsset.original_height}`
+                          : "—"
+                      }
+                    />
+                    <MetaRow label="Format" value={matchedAsset?.original_format ?? "—"} />
                     <MetaRow
                       label="Registered"
                       value={originalRegisteredAt ? formatDateTime(originalRegisteredAt) : "—"}

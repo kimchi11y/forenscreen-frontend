@@ -214,3 +214,11 @@ export function matchConfidence(matched) {
     phashDistance: matched.phash_distance,
   };
 }
+
+/** Plain-language strength of a match, in place of raw feature-point counts. */
+export function matchStrengthLabel(confidence) {
+  if (!confidence) return null;
+  if (confidence.inliers >= 100) return "Very close match to the registered original";
+  if (confidence.inliers >= 30) return "Close match to the registered original";
+  return "Partial match to the registered original";
+}
