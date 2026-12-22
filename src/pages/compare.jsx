@@ -23,7 +23,7 @@ import ShareDialog from "@/components/share-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { forensicsAPI } from "@/api/forensics";
-import { matchConfidence, matchMethod, showsDifferences } from "@/lib/verdict";
+import { matchConfidence, matchStrengthLabel, matchMethod, showsDifferences } from "@/lib/verdict";
 import { cn } from "@/lib/utils";
 
 const TIMESTAMP = new Intl.DateTimeFormat("en-GB", {
@@ -565,23 +565,9 @@ export default function ComparePage() {
               <CardTitle>Match confidence</CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
-              <div className="divide-y divide-border">
-                <Row label="Consistent feature points">{confidence.inliers ?? "—"}</Row>
-                <Row label="Inlier ratio">
-                  {confidence.ratio != null
-                    ? `${(confidence.ratio <= 1 ? confidence.ratio * 100 : confidence.ratio).toFixed(1)}%`
-                    : "—"}
-                </Row>
-                <Row label="Good matches">{confidence.goodMatches ?? "—"}</Row>
-                <Row label="pHash distance">
-                  {confidence.phashDistance != null
-                    ? `${confidence.phashDistance} bits`
-                    : "—"}
-                </Row>
-              </div>
-              <p className="mt-3 text-[0.75rem] text-muted-foreground">
-                More geometrically consistent points means a stronger match — every
-                point counted here agrees on the same alignment between the two images.
+              <p className="text-sm font-medium">{matchStrengthLabel(confidence)}</p>
+              <p className="mt-1 text-[0.75rem] text-muted-foreground">
+                The more of the picture lines up with the original, the stronger the match.
               </p>
             </CardContent>
           </Card>

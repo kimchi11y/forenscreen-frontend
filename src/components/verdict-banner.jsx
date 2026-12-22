@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { tone, verdict as lookup } from "@/lib/verdict";
+import { matchStrengthLabel, tone, verdict as lookup } from "@/lib/verdict";
 
 /**
  * The verdict pill. Icon + text label, never colour alone.
@@ -63,8 +63,7 @@ export default function VerdictBanner({
 
         {confidence?.inliers != null && (
           <p className="mt-2 text-[0.75rem] text-muted-foreground">
-            Matched on {confidence.inliers} consistent feature points
-            {confidence.phashDistance != null && ` · pHash distance ${confidence.phashDistance} bits`}
+            {matchStrengthLabel(confidence)}
           </p>
         )}
       </div>

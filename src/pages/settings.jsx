@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { forensicsAPI } from "@/api/forensics";
 import { changeUserPassword, clearCachedToken, updateUserName, useAuth } from "@/lib/auth";
 
 function Notice({ children }) {
@@ -204,7 +205,8 @@ export default function SettingsPage() {
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
-  const [deleteNotice, setDeleteNotice] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   async function handleProfileSubmit(event) {
     event.preventDefault();
@@ -230,14 +232,23 @@ export default function SettingsPage() {
     setDeleteOpen(next);
     if (!next) {
       setConfirmText("");
-      setDeleteNotice(false);
+      setDeleteError("");
     }
   }
 
-  function handleDeleteSubmit(event) {
+  async function handleDeleteSubmit(event) {
     event.preventDefault();
     if (confirmText !== "DELETE") return;
-    setDeleteNotice(true);
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await forensicsAPI.deleteAccountData();
+      clearCachedToken();
+      window.location.assign("/");
+    } catch (err) {
+      setDeleteError(err?.message || "We couldn't delete your account. Please try again.");
+      setDeleting(false);
+    }
   }
 
   return (
@@ -377,11 +388,7 @@ export default function SettingsPage() {
               />
             </div>
 
-            {deleteNotice && (
-              <Notice>
-                Account deletion isn&apos;t connected yet. Nothing was deleted.
-              </Notice>
-            )}
+            {deleteError && <Notice>{deleteError}</Notice>}
 
             <DialogFooter>
               <DialogClose asChild>
@@ -392,9 +399,9 @@ export default function SettingsPage() {
               <Button
                 type="submit"
                 variant="destructive"
-                disabled={confirmText !== "DELETE"}
+                disabled={confirmText !== "DELETE" || deleting}
               >
-                Delete account
+                {deleting ? "Deleting…" : "Delete account"}
               </Button>
             </DialogFooter>
           </form>

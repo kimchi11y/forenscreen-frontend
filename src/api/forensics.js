@@ -193,6 +193,11 @@ export const forensicsAPI = {
     return sendJson("DELETE", `/assets/${assetId}`);
   },
 
+  /** Delete all of your data (originals, checks, shares, extension tokens). */
+  deleteAccountData() {
+    return sendJson("DELETE", "/account");
+  },
+
   /** What other people did with your originals, newest first. */
   getActivity() {
     return get("/activity");
