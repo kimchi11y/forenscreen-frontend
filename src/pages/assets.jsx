@@ -50,6 +50,7 @@ import {
 import { forensicsAPI } from "@/api/forensics";
 import { collectDevice, requestLocation } from "@/lib/client-metadata";
 import { useApiImage } from "@/lib/use-api-image";
+import { verdict } from "@/lib/verdict";
 import { cn } from "@/lib/utils";
 
 function formatDate(value) {
@@ -86,6 +87,18 @@ function newestEntry(entries) {
 function anchorOf(entries) {
   const anchored = (entries ?? []).filter((e) => (e?.anchor?.status ?? "not_required") !== "not_required");
   return newestEntry(anchored)?.anchor?.status ?? null;
+}
+
+/** One line of what an entry did, for the events whose title alone does not say. */
+function entryDetail(entry) {
+  const payload = entry?.payload ?? {};
+  if (entry?.event_type === "COPY_CHECKED") return verdict(payload.verdict).label;
+  if (entry?.event_type === "ORIGINAL_VISIBILITY_CHANGED") {
+    return payload.public
+      ? "Now shown to people who check a copy"
+      : "No longer shown to people who check a copy";
+  }
+  return null;
 }
 
 function actorLabel(actor) {
@@ -510,6 +523,9 @@ function AssetProvenanceDialog({ asset, open, onOpenChange }) {
                         <span className="text-xs text-muted-foreground">
                           {actorLabel(entry?.actor)}
                         </span>
+                        {entryDetail(entry) && (
+                          <span className="text-xs text-muted-foreground">{entryDetail(entry)}</span>
+                        )}
                         {txHash && (
                           <a
                             href={`https://sepolia.etherscan.io/tx/${txHash}`}
