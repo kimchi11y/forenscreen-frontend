@@ -368,7 +368,7 @@ function AssetProvenanceDialog({ asset, open, onOpenChange }) {
     (a, b) => (a?.seq ?? 0) - (b?.seq ?? 0),
   );
   const anchor = anchorOf(entries);
-  const verifiedEntries = verification?.entries ?? entries;
+  const entryCount = verification?.entries ?? entries.length;
   const problems = verification?.problems ?? [];
 
   return (
@@ -447,8 +447,8 @@ function AssetProvenanceDialog({ asset, open, onOpenChange }) {
                     {verification.intact ? "Chain intact" : "Chain broken"}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {verifiedEntries.length}{" "}
-                    {verifiedEntries.length === 1 ? "entry" : "entries"}
+                    {entryCount}{" "}
+                    {entryCount === 1 ? "entry" : "entries"}
                   </span>
                 </div>
                 {problems.length > 0 && (
