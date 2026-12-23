@@ -109,6 +109,7 @@ export async function registerImage(blob, fileName, { confirmSimilar = false } =
 const VERDICTS = {
   VERIFIED_AUTHENTIC: { label: "Original, unmodified", tone: "ok" },
   RESAVED_COPY: { label: "Re-saved copy, no edits found", tone: "ok" },
+  CROPPED_COPY: { label: "Possibly cropped", tone: "warn" },
   TAMPERED_MANIPULATED: { label: "Modified copy detected", tone: "bad" },
   EARLIER_ORIGINAL_EXISTS: { label: "Earlier similar original found", tone: "warn" },
   AMBIGUOUS_MATCH: { label: "Close to more than one original", tone: "warn" },

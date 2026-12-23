@@ -49,6 +49,8 @@ function publicExplanation(status) {
       return "This picture matches an original registered on ForenScreen, but the file itself is not the copy that was registered - it has been changed.";
     case "RESAVED_COPY":
       return "This is the same picture as an original registered on ForenScreen. The file has been re-saved or resized - social media platforms do this to every upload - but no changes were found in the picture itself.";
+    case "CROPPED_COPY":
+      return "This picture matches an original registered on ForenScreen and nothing visible was changed, but only part of the original is shown. It might be cropped, which can leave out context.";
     case "EARLIER_ORIGINAL_EXISTS":
       return "This exact file is registered on ForenScreen, but another account registered a similar image earlier. Treat it with caution: it may be an edited copy of that earlier original.";
     case "UNREGISTERED_ASSET":
@@ -72,6 +74,8 @@ function foundSentence(status, hasMarkedRegions) {
         : "The picture is the same, but the file is not: it was changed after the original was registered.";
     case "RESAVED_COPY":
       return "The picture matches a registered original and shows all of it. The file is not byte-for-byte the same, which is what happens when a platform re-compresses or resizes an image, but no part of the picture was found to differ.";
+    case "CROPPED_COPY":
+      return "The picture matches a registered original and nothing visible was found to differ, but only part of the original is shown. It might be cropped, so check what is missing.";
     case "EARLIER_ORIGINAL_EXISTS":
       return hasMarkedRegions
         ? "Someone registered this exact file, but only after a similar image had already been registered by another account. The outlined areas on your image mark where it differs from that earlier original."

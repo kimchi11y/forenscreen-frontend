@@ -110,6 +110,14 @@ export const VERDICTS = {
     explanation:
       "This is the same picture as the registered original. The file was re-saved or resized, which social media platforms do to every upload, but no changes were found in the picture itself.",
   },
+  CROPPED_COPY: {
+    label: "Possibly cropped",
+    headline: "This might be cropped",
+    tone: "caution",
+    Icon: AlertTriangle,
+    explanation:
+      "This matches a registered image and nothing visible was changed, but only part of the original is shown. It might be cropped, which can leave out context.",
+  },
   UNREGISTERED_ASSET: {
     label: "No match found",
     headline: "No match found",
@@ -171,6 +179,7 @@ export function tone(toneName) {
 export function needsAttention(status) {
   return (
     status === "TAMPERED_MANIPULATED" ||
+    status === "CROPPED_COPY" ||
     status === "AMBIGUOUS_MATCH" ||
     status === "EARLIER_ORIGINAL_EXISTS"
   );
