@@ -82,9 +82,15 @@ function newestEntry(entries) {
   );
 }
 
+/** Newest anchor status; entries like "Report exported" carry none and must not mask it. */
+function anchorOf(entries) {
+  const anchored = (entries ?? []).filter((e) => (e?.anchor?.status ?? "not_required") !== "not_required");
+  return newestEntry(anchored)?.anchor?.status ?? null;
+}
+
 function actorLabel(actor) {
   if (!actor) return "—";
-  if (actor === "system") return "Registered by the service";
+  if (actor === "system") return "Recorded by the service";
   if (actor === "unauthenticated") return "Unverified";
   if (actor.startsWith("user:")) return "Signed-in user";
   return actor;
@@ -361,7 +367,7 @@ function AssetProvenanceDialog({ asset, open, onOpenChange }) {
   const entries = [...(custody?.entries ?? [])].sort(
     (a, b) => (a?.seq ?? 0) - (b?.seq ?? 0),
   );
-  const anchor = newestEntry(entries)?.anchor?.status ?? null;
+  const anchor = anchorOf(entries);
   const verifiedEntries = verification?.entries ?? entries;
   const problems = verification?.problems ?? [];
 
@@ -729,7 +735,7 @@ export default function RegistryPage() {
         try {
           const data = await forensicsAPI.getCustody("asset", id);
           if (!mountedRef.current) return;
-          const status = newestEntry(data?.entries)?.anchor?.status ?? "not_required";
+          const status = anchorOf(data?.entries) ?? "not_required";
           setAnchorSummaries((previous) => ({ ...previous, [id]: { status } }));
         } catch {
           if (!mountedRef.current) return;
