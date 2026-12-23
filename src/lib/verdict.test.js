@@ -51,6 +51,8 @@ describe("status helpers", () => {
     expect(showsDifferences("TAMPERED_MANIPULATED")).toBe(true);
     expect(showsDifferences("EARLIER_ORIGINAL_EXISTS")).toBe(true);
     expect(showsDifferences("RESAVED_COPY")).toBe(false);
+    expect(verdict("CROPPED_COPY").headline).toBe("This might be cropped");
+    expect(needsAttention("CROPPED_COPY")).toBe(true);
   });
 });
 

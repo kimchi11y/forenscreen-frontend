@@ -147,7 +147,7 @@ export default function DashboardPage() {
         checks: checks.status === "fulfilled" ? checks.value.total : null,
         modified: list
           ? list.filter((c) =>
-              ["TAMPERED_MANIPULATED", "EARLIER_ORIGINAL_EXISTS"].includes(c.verification_status),
+              ["TAMPERED_MANIPULATED", "CROPPED_COPY", "EARLIER_ORIGINAL_EXISTS"].includes(c.verification_status),
             ).length
           : null,
         sampled: list ? checks.value.total > list.length : false,
